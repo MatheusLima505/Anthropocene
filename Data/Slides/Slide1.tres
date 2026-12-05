@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SlideData" load_steps=2 format=3 uid="uid://bd2htrjgebyij"]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/slide_data.gd" id="1_ameww"]
+
+[resource]
+script = ExtResource("1_ameww")
+text = "A conta de luz subiu. De novo."
+Img = "res://Data/Slides/Images/Slide1.jpg"
