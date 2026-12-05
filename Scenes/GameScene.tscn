@@ -1,0 +1,151 @@
+[gd_scene load_steps=12 format=3 uid="uid://c3p0inovfmnf3"]
+
+[ext_resource type="Script" path="res://Scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://hpeofjifwab2" path="res://Scenes/card_view.tscn" id="2_card"]
+[ext_resource type="Script" path="res://Scripts/game_state.gd" id="3_state"]
+[ext_resource type="Texture2D" uid="uid://caykret5otkr1" path="res://Assets/iconoir--money-square.svg" id="4_odk58"]
+[ext_resource type="Texture2D" uid="uid://1fap62pe47h3" path="res://Assets/iconoir--money-square-solid.svg" id="5_3s1q8"]
+[ext_resource type="Texture2D" uid="uid://cmd57edbsjfni" path="res://Assets/material-symbols--nature-outline.svg" id="6_8bw06"]
+[ext_resource type="Texture2D" uid="uid://qxukoe25bi3c" path="res://Assets/material-symbols--nature.svg" id="7_7k7p7"]
+[ext_resource type="Texture2D" uid="uid://cjewxcgd4rc7q" path="res://Assets/eva--people-outline.svg" id="8_1ekfc"]
+[ext_resource type="Texture2D" uid="uid://bt8bpu0hlypu5" path="res://Assets/bi--lightning-charge.svg" id="8_jr0rf"]
+[ext_resource type="Texture2D" uid="uid://b1jswyn4w6num" path="res://Assets/bi--lightning-charge-fill.svg" id="9_37icj"]
+[ext_resource type="Texture2D" uid="uid://dw3v0jbcfvrhv" path="res://Assets/eva--people-fill.svg" id="9_p2up0"]
+
+[node name="GameScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.12, 0.16, 1)
+
+[node name="CardView" parent="." instance=ExtResource("2_card")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -300.0
+offset_right = 240.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameState" type="Node" parent="."]
+script = ExtResource("3_state")
+
+[node name="GameOverPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameOverPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -150.0
+offset_right = 250.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="GameOverLabel" type="Label" parent="GameOverPanel/VBox"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Fim de jogo"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RestartButton" type="Button" parent="GameOverPanel/VBox"]
+layout_mode = 2
+text = "Jogar de novo"
+
+[node name="StatusBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="MoneyBar" type="TextureProgressBar" parent="StatusBar"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.5
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = ExtResource("4_odk58")
+texture_progress = ExtResource("5_3s1q8")
+tint_under = Color(0.184883, 0.460086, 0.238774, 1)
+tint_progress = Color(0.35, 0.85, 0.45, 1)
+
+[node name="EnvironmentBar" type="TextureProgressBar" parent="StatusBar"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.5
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = ExtResource("6_8bw06")
+texture_progress = ExtResource("7_7k7p7")
+tint_under = Color(0.10061, 0.3369, 0.36317, 1)
+tint_progress = Color(0.3, 0.75, 0.8, 1)
+
+[node name="EnergyBar" type="TextureProgressBar" parent="StatusBar"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.5
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = ExtResource("8_jr0rf")
+texture_progress = ExtResource("9_37icj")
+tint_under = Color(0.456819, 0.373488, 0.0747543, 1)
+tint_progress = Color(0.95, 0.8, 0.3, 1)
+
+[node name="SatisfactionBar" type="TextureProgressBar" parent="StatusBar"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.5
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = ExtResource("8_1ekfc")
+texture_progress = ExtResource("9_p2up0")
+tint_under = Color(0.599173, 0, 0.218843, 1)
+tint_progress = Color(1, 0.42297, 0.527609, 1)

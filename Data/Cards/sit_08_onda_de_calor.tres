@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://dq2wphmse07ap"]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Racionamento em bairros alternados"
+dinheiro = 0.0
+ambiente = 0.0
+energia = 0.05
+satisfacao = -0.1
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Ligar termelétricas emergenciais"
+dinheiro = -0.1
+ambiente = -0.05
+energia = 0.1
+satisfacao = 0.0
+
+[resource]
+script = ExtResource("1_card")
+character_name = "Onda de calor"
+text = "Em uma onda de calor, o consumo de ar-condicionado dispara e a rede pode não aguentar o pico da noite."
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")

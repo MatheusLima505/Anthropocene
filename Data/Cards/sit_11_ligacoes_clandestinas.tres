@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://b6bpglgejbuuu"]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Fiscalização e multas"
+dinheiro = 0.05
+ambiente = 0.0
+energia = 0.05
+satisfacao = -0.1
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Regularizar com tarifa social"
+dinheiro = -0.1
+ambiente = 0.0
+energia = 0.05
+satisfacao = 0.05
+
+[resource]
+script = ExtResource("1_card")
+character_name = "Ligações clandestinas"
+text = "Bairros periféricos têm muitas ligações clandestinas, causando perdas de energia, sobrecarga e riscos de incêndio."
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")

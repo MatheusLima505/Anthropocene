@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://cyofhj0ho2ex0"]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Tornar obrigatório"
+dinheiro = -0.1
+ambiente = 0.05
+energia = 0.1
+satisfacao = -0.05
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Deixar a critério do mercado"
+dinheiro = 0.05
+ambiente = -0.05
+energia = -0.05
+satisfacao = 0.0
+
+[resource]
+script = ExtResource("1_card")
+character_name = "Selo de eficiência"
+text = "Uma proposta exige que novos prédios tenham selo de eficiência energética (isolamento, ventilação natural, equipamentos eficientes)."
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")
