@@ -1,27 +1,32 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://b2of3xfsvcigb"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://b2of3xfsvcigb"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Seca.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
 label = "Priorizar a geração de energia"
 dinheiro = 0.05
-ambiente = -0.1
+ambiente = -0.10
 energia = 0.05
-satisfacao = -0.05
+satisfacao = -0.10
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
 label = "Priorizar o uso da água pela população"
 dinheiro = -0.05
 ambiente = 0.05
-energia = -0.1
+energia = -0.10
 satisfacao = 0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Seca"
 text = "A seca reduziu o nível do reservatório. A hidrelétrica gera menos, mas a população ribeirinha depende da água."
+glossary = {
+"hidrelétrica": "Hidrelétrica é a usina que usa a força da água represada para girar turbinas. Pontos positivos: é renovável, não queima combustível e o reservatório guarda água (e energia) para quando a demanda sobe. Pontos negativos: a represa alaga grandes áreas e pode deslocar populações e alterar o rio e a pesca."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
