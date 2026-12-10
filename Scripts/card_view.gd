@@ -37,6 +37,10 @@ var _tween: Tween
 func _ready() -> void:
 	pivot_offset = size / 2.0
 	resized.connect(func(): pivot_offset = size / 2.0)
+	# Titulos longos devem quebrar linha, nunca ultrapassar a largura da carta.
+	character_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	character_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	character_label.clip_text = false
 	choice_preview.modulate.a = 0.0
 	_load_portraits()
 	_setup_glossary_popup()
