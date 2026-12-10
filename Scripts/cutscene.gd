@@ -6,19 +6,25 @@ extends Control
 @export_file("*.tscn") var next_scene: String = "res://Scenes/GameScene.tscn"
 @export_dir var images_folder: String = "res://Data/Slides/Images"
 
-## Cada slide: [texto, nome do arquivo da imagem]. Edite aqui os textos.
+## Cada slide: [texto, imagem (sem extensao; "" = sem imagem), foco dos icones].
+## Foco dos icones: -1 = sem icones; 0 dinheiro, 1 energia, 2 satisfacao, 3 meio ambiente.
+## O slide dos recursos virou 4 passos seguidos, cada um acende um icone.
 const SLIDE_DEFS := [
-    ["A conta de luz subiu. De novo.", "Slide1.jpg"],
-    ["A população cansou de pagar caro por uma energia que mal chega.", "Slide2.jpg"],
-    ["Pressionado, o governador renunciou.", "Slide3.jpg"],
-    ["E os investidores começaram a olhar para outros estados.", "Slide4.jpg"],
-    ["Sobrou para você.", "Slide5.jpg"],
-    ["O estado precisa de energia, dinheiro, calma e natureza. Tudo ao mesmo tempo.", "Slide6.jpg"],
-    ["Dinheiro: sem caixa, nada funciona.\nEnergia: sem rede, o estado para.\nSatisfação: sem o povo, não há governo.\nMeio ambiente: sem natureza, não há futuro.", "Slide7.jpg"],
-    ["Se qualquer um deles chegar a zero, ou passar do limite, seu mandato acaba.", "Slide8.jpg"],
-    ["Arraste a carta para a esquerda ou para a direita. Toda escolha tem um custo.", "Slide9.jpg"],
-    ["Seu mandato começa agora.", "Slide10.jpg"],
+    ["A conta de luz subiu. De novo.", "Slide1", -1],
+    ["A população cansou de pagar caro por uma energia que mal chega.", "Slide2", -1],
+    ["Pressionado, o governador renunciou.", "Slide3", -1],
+    ["E os investidores começaram a olhar para outros estados.", "Slide4", -1],
+    ["Sobrou para você.", "Slide5", -1],
+    ["O estado precisa de energia, dinheiro, calma e natureza. Tudo ao mesmo tempo.", "Slide6", -1],
+    ["Dinheiro: sem caixa, nada funciona.", "", 0],
+    ["Energia: sem rede, o estado para.", "", 1],
+    ["Satisfação: sem o povo, não há governo.", "", 2],
+    ["Meio ambiente: sem natureza, não há futuro.", "", 3],
+    ["Se qualquer um deles chegar a zero, ou passar do limite, seu mandato acaba.", "Slide8", -1],
+    ["Arraste a carta para a esquerda ou para a direita. Toda escolha tem um custo.", "Slide9", -1],
+    ["Seu mandato começa agora.", "Slide10", -1],
 ]
+const IMAGE_EXTENSIONS := ["jpg", "jpeg", "png", "webp"]
 
 var slides: Array[SlideData] = []
 var _index: int = -1
@@ -46,19 +52,32 @@ func _build_slides() -> void:
     for def in SLIDE_DEFS:
         var data := SlideData.new()
         data.text = def[0]
-        data.Img = images_folder.path_join(def[1])
+        data.Img = _find_image(def[1]) if def[1] != "" else ""
+        data.icon_focus = def[2]
         slides.append(data)
+
+
+## Procura a imagem com qualquer extensao conhecida (jpg, jpeg, png, webp).
+func _find_image(base_name: String) -> String:
+    for ext in IMAGE_EXTENSIONS:
+        var path := images_folder.path_join(base_name + "." + ext)
+        if ResourceLoader.exists(path):
+            return path
+    return images_folder.path_join(base_name + ".jpg")
 
 
 func _show_slide(i: int) -> void:
     _busy = true
     _hide_hint()
     start_button.hide()
-    if _index >= 0:
+    # Entre dois passos com icones nao ha fade: so o brilho dos icones muda.
+    var seamless := _index >= 0 and slides[_index].icon_focus >= 0 and slides[i].icon_focus >= 0
+    if _index >= 0 and not seamless:
         await _fade(0.0)
     _index = i
     slide.show_slide(slides[i])
-    await _fade(1.0)
+    if not seamless:
+        await _fade(1.0)
     _busy = false
 
 
