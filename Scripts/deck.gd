@@ -27,6 +27,10 @@ func reset() -> void:
 	_remaining.shuffle()
 
 
+func get_remaining_count() -> int:
+	return _remaining.size()
+
+
 func next_card() -> CardData:
 	if _remaining.is_empty():
 		return null
