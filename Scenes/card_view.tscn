@@ -10,8 +10,6 @@ anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 640.0
 script = ExtResource("1_script")
-portraits_folder = null
-glossary_hover_delay = null
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
