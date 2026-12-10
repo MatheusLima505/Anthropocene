@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Resíduos de baterias e painéis.jpeg" id="3_portrait"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Criar um sistema estadual de coleta e reciclagem"
+dinheiro = -0.10
+ambiente = 0.10
+energia = 0.00
+satisfacao = 0.05
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Exigir que fabricantes e comerciantes recolham (logística reversa)"
+dinheiro = 0.05
+ambiente = 0.05
+energia = 0.00
+satisfacao = -0.05
+
+[resource]
+script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
+character_name = "Resíduos de baterias e painéis"
+text = "Painéis solares, baterias de carros elétricos e equipamentos trocados nos hospitais estão chegando ao fim da vida útil, e o estado ainda não tem um sistema para recolher e reciclar esse material. Se forem descartados no lixo comum, podem contaminar o solo e a água."
+glossary = {}
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")
