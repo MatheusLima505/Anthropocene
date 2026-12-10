@@ -5,7 +5,6 @@ extends Control
 @export var glossary_hover_delay: float = 1.0
 var _pool: Array[Texture2D] = []
 var _glossary_timer: Timer
-var _glossary_popup: PopupPanel
 var _glossary_label: Label
 var _glossary_panel: PanelContainer
 var _hover_ring: Control
@@ -60,12 +59,13 @@ func _setup_glossary_popup() -> void:
 	add_child(_glossary_timer)
 	_glossary_timer.timeout.connect(_show_glossary_popup)
 
-	_glossary_popup = PopupPanel.new()
-	_glossary_popup.borderless = true
-	_glossary_popup.transient = true
-	_glossary_popup.transparent_bg = true
+	# Um painel normal evita a medicao instavel do popup na primeira exibicao.
+	# top_level faz a posicao ser relativa ao viewport, independente da carta.
 	_glossary_panel = PanelContainer.new()
-	_glossary_panel.custom_minimum_size = Vector2(250, 0)
+	_glossary_panel.top_level = true
+	_glossary_panel.z_index = 100
+	_glossary_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_glossary_panel.custom_minimum_size = Vector2(282, 0)
 	var popup_style := StyleBoxFlat.new()
 	popup_style.bg_color = Color("202b35")
 	popup_style.border_color = Color("67d8c0")
@@ -74,25 +74,41 @@ func _setup_glossary_popup() -> void:
 	popup_style.set_content_margin_all(16)
 	_glossary_panel.add_theme_stylebox_override("panel", popup_style)
 	_glossary_label = Label.new()
+	_glossary_label.custom_minimum_size = Vector2(250, 0)
 	_glossary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_glossary_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_glossary_label.add_theme_color_override("font_color", Color("eaf4f3"))
 	_glossary_label.add_theme_font_size_override("font_size", 17)
 	_glossary_panel.add_child(_glossary_label)
-	_glossary_popup.add_child(_glossary_panel)
-	add_child(_glossary_popup)
+	add_child(_glossary_panel)
+	_glossary_panel.hide()
 
 
 func _show_glossary_popup() -> void:
 	if _hovered_term.is_empty() or card_data == null:
 		return
-	var explanation: String = str(card_data.glossary.get(_hovered_term, ""))
+	var requested_term := _hovered_term
+	var explanation: String = str(card_data.glossary.get(requested_term, ""))
 	if explanation.is_empty():
 		return
+
 	_glossary_label.text = explanation
 	_glossary_panel.reset_size()
-	_glossary_popup.reset_size()
-	_glossary_popup.position = Vector2i(get_global_mouse_position() + Vector2(18, 18))
-	_glossary_popup.popup()
+	# Espera o Label recalcular a altura com a largura fixa antes de exibir.
+	await get_tree().process_frame
+	if _hovered_term != requested_term or card_data == null:
+		return
+	_glossary_panel.size = _glossary_panel.get_combined_minimum_size()
+
+	var mouse_position := get_global_mouse_position()
+	var popup_position := mouse_position + Vector2(18, 18)
+	var viewport_size := get_viewport_rect().size
+	if popup_position.x + _glossary_panel.size.x > viewport_size.x:
+		popup_position.x = mouse_position.x - _glossary_panel.size.x - 18
+	if popup_position.y + _glossary_panel.size.y > viewport_size.y:
+		popup_position.y = mouse_position.y - _glossary_panel.size.y - 18
+	_glossary_panel.position = popup_position
+	_glossary_panel.show()
 
 
 
@@ -138,8 +154,8 @@ func _hide_glossary_hover() -> void:
 	_hover_progress = 0.0
 	_hover_ring.hide()
 	_glossary_timer.stop()
-	if _glossary_popup.visible:
-		_glossary_popup.hide()
+	if _glossary_panel.visible:
+		_glossary_panel.hide()
 
 
 ## Indica se os controles de debug podem aplicar uma escolha sem arrastar a carta.
