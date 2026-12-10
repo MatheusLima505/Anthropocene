@@ -146,6 +146,16 @@ func can_accept_debug_choice() -> bool:
 	return not _locked and not _dragging and card_data != null
 
 
+## Aplica uma escolha solicitada pelo painel de debug, respeitando o bloqueio da carta.
+func commit_debug_choice(side: String) -> bool:
+	if not can_accept_debug_choice() or not ["left", "right"].has(side):
+		return false
+	_locked = true
+	preview_changed.emit("", 0.0)
+	choice_committed.emit(side)
+	return true
+
+
 ## O Main chama isto depois do primeiro frame, quando o layout ja se assentou.
 func capture_home() -> void:
 	_home_position = position
