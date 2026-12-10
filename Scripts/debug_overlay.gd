@@ -171,8 +171,9 @@ func set_card_options(cards: Array[CardData]) -> void:
 			continue
 		var filename := card.resource_path.get_file()
 		var display_name := card.character_name if not card.character_name.is_empty() else filename
-		_card_select.add_item("%s — %s" % [display_name, filename])
+		_card_select.add_item(display_name)
 		_card_select.set_item_metadata(_card_select.item_count - 1, card.resource_path)
+		_card_select.set_item_tooltip(_card_select.item_count - 1, filename)
 
 
 func _request_selected_card() -> void:
