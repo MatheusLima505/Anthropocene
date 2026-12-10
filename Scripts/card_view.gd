@@ -22,7 +22,8 @@ const DRAG_THRESHOLD := 140.0
 const MAX_ROTATION_DEG := 12.0
 
 var card_data: CardData
-var _home_position: Vector2
+var _home_anchor: Vector2 = Vector2.ZERO
+var _home_offset: Vector2 = Vector2.ZERO
 var _drag_start_x: float = 0.0
 var _dragging: bool = false
 var _locked: bool = true
@@ -150,6 +151,10 @@ func is_animation_in_progress() -> bool:
 	return _tween != null and _tween.is_running()
 
 
+func is_dragging() -> bool:
+	return _dragging
+
+
 ## Aplica uma escolha solicitada pelo painel de debug, respeitando o bloqueio da carta.
 func commit_debug_choice(side: String) -> bool:
 	if not can_accept_debug_choice() or (side != "left" and side != "right"):
@@ -160,9 +165,21 @@ func commit_debug_choice(side: String) -> bool:
 	return true
 
 
-## O Main chama isto depois do primeiro frame, quando o layout ja se assentou.
+## Guarda os valores relativos as ancoras, nao a posicao absoluta da janela.
+## Assim o centro acompanha qualquer redimensionamento do viewport.
 func capture_home() -> void:
-	_home_position = position
+	_home_anchor = Vector2(anchor_left, anchor_top)
+	_home_offset = Vector2(offset_left, offset_top)
+
+
+func _get_home_position() -> Vector2:
+	var parent_control := get_parent_control()
+	if parent_control == null:
+		return position
+	return Vector2(
+		parent_control.size.x * _home_anchor.x + _home_offset.x,
+		parent_control.size.y * _home_anchor.y + _home_offset.y
+	)
 
 
 func set_card(data: CardData) -> void:
@@ -202,12 +219,13 @@ func _render_card_text(source_text: String, glossary: Dictionary) -> void:
 
 func animate_in() -> void:
 	_kill_tween()
-	position = _home_position + Vector2(0.0, 80.0)
+	var home_position := _get_home_position()
+	position = home_position + Vector2(0.0, 80.0)
 	rotation = 0.0
 	modulate.a = 0.0
 	choice_preview.modulate.a = 0.0
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position:y", _home_position.y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position:y", home_position.y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self, "modulate:a", 1.0, 0.3)
 	await _tween.finished
 	_locked = false
@@ -215,9 +233,10 @@ func animate_in() -> void:
 
 func animate_out(side: String) -> void:
 	var dir := 1.0 if side == "right" else -1.0
+	var home_position := _get_home_position()
 	_kill_tween()
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position:x", _home_position.x + dir * 900.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "position:x", home_position.x + dir * 900.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(self, "rotation", deg_to_rad(20.0) * dir, 0.25)
 	_tween.tween_property(self, "modulate:a", 0.0, 0.25)
 	await _tween.finished
@@ -240,7 +259,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _update_drag() -> void:
 	var dx := get_viewport().get_mouse_position().x - _drag_start_x
-	position = _home_position + Vector2(dx, 0.0)
+	position = _get_home_position() + Vector2(dx, 0.0)
 	var strength := clampf(dx / DRAG_THRESHOLD, -1.0, 1.0)
 	rotation = deg_to_rad(MAX_ROTATION_DEG) * strength
 	_update_preview(strength)
@@ -255,7 +274,7 @@ func _update_preview(strength: float) -> void:
 
 
 func _release() -> void:
-	var dx := position.x - _home_position.x
+	var dx := position.x - _get_home_position().x
 	if absf(dx) >= DRAG_THRESHOLD:
 		_locked = true
 		preview_changed.emit("", 0.0)
@@ -265,10 +284,11 @@ func _release() -> void:
 
 
 func _return_home() -> void:
+	var home_position := _get_home_position()
 	_kill_tween()
 	preview_changed.emit("", 0.0)
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position", _home_position, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position", home_position, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self, "rotation", 0.0, 0.2)
 	_tween.tween_property(choice_preview, "modulate:a", 0.0, 0.2)
 
