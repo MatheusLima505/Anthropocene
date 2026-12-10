@@ -1,27 +1,32 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://dj178u0ldlrwy"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://dj178u0ldlrwy"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Tarifa branca.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
 label = "Implantar para todos"
-dinheiro = 0.0
-ambiente = 0.0
-energia = 0.1
-satisfacao = -0.1
+dinheiro = 0.00
+ambiente = 0.05
+energia = 0.10
+satisfacao = -0.10
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
-label = "Adesão voluntária com medidores inteligentes"
-dinheiro = -0.1
-ambiente = 0.0
+label = "Adesão voluntária"
+dinheiro = -0.10
+ambiente = 0.00
 energia = 0.05
 satisfacao = 0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Tarifa branca"
-text = "Uma tarifa mais cara no horário de ponta e mais barata fora dele incentivaria deslocar o consumo, mas confunde parte da população."
+text = "Uma tarifa mais cara no horário de ponta e mais barata fora dele incentivaria deslocar o consumo e reduzir o uso de termelétricas no pico, mas confunde parte da população."
+glossary = {
+"mais cara no horário de ponta e mais barata fora dele": "Na tarifa branca, o preço da energia muda conforme o horário: é mais caro no horário de ponta (começo da noite) e mais barato fora dele."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
