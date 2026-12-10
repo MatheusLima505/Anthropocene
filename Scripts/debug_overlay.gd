@@ -171,12 +171,13 @@ func update_snapshot(snapshot: Dictionary) -> void:
 	var used: int = int(_snapshot.get("cards_used", 0))
 	var total: int = int(_snapshot.get("cards_total", 0))
 	var remaining: int = int(_snapshot.get("cards_left", 0))
-	_info_label.text = "Ano: %d  |  Cartas: %d/%d usadas  |  Restantes: %d\nCarta atual: %s" % [
+	_info_label.text = "Ano: %d  |  Cartas: %d/%d usadas  |  Restantes: %d\nCarta atual: %s\nArquivo: %s" % [
 		int(_snapshot.get("year", 0)),
 		used,
 		total,
 		remaining,
 		str(_snapshot.get("card_name", "Nenhuma")),
+		str(_snapshot.get("card_path", "—")),
 	]
 	_choice_label.text = "ESQUERDA: %s\nDIREITA: %s" % [
 		str(_snapshot.get("left_choice", "—")),
