@@ -1,11 +1,12 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://b6r31yllsb5t0"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://b6r31yllsb5t0"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Carros elétricos.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
-label = "Apoiar com recarga movida a energia solar"
+label = "Restringir à energia solar"
 dinheiro = -0.05
 ambiente = 0.05
 energia = -0.05
@@ -14,14 +15,16 @@ satisfacao = 0.05
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
 label = "Liberar sem exigências"
-dinheiro = 0.1
+dinheiro = 0.10
 ambiente = -0.05
-energia = -0.1
-satisfacao = 0.0
+energia = -0.10
+satisfacao = 0.00
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Carros elétricos"
-text = "Empresas de carros elétricos propõem instalar pontos de recarga pelo estado, o que aumenta a demanda de energia."
+text = "Empresas de carros elétricos propõem instalar pontos de recarga pelo estado, o que aumenta a demanda de energia. A fonte de alimentação usada da recarga pode ser restringida à energia solar."
+glossary = {}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
