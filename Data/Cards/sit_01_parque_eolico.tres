@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://cd8t07uw1thsb"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://cd8t07uw1thsb"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Parque eólico.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
@@ -9,19 +10,23 @@ label = "Aceitar"
 dinheiro = 0.05
 ambiente = -0.05
 energia = 0.05
-satisfacao = -0.1
+satisfacao = -0.10
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
-label = "Investir numa empresa local"
-dinheiro = -0.1
-ambiente = 0.0
+label = "Investir localmente"
+dinheiro = -0.10
+ambiente = 0.00
 energia = 0.05
 satisfacao = 0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Parque eólico"
 text = "Uma empresa europeia quer instalar um parque eólico no interior do estado, pagando os impostos necessários, mas tratará internamente das contratações e da instalação, sem contratar funcionários locais nem reportar seus impactos ao estado."
+glossary = {
+"parque eólico": "Energia eólica é a eletricidade gerada por turbinas movidas pelo vento, sem queimar combustível. É renovável e emite pouco gás de efeito estufa, mas depende do vento e pode afetar aves, morcegos e as comunidades vizinhas (ruído, uso do terreno)."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
