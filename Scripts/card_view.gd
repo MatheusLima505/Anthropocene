@@ -42,6 +42,7 @@ func _ready() -> void:
 	_setup_glossary_popup()
 	text_label.meta_hover_started.connect(_on_term_hover_started)
 	text_label.meta_hover_ended.connect(_on_term_hover_ended)
+	text_label.mouse_exited.connect(_on_text_mouse_exited)
 
 
 func _setup_glossary_popup() -> void:
@@ -104,19 +105,34 @@ func _process(_delta: float) -> void:
 	if _hovered_term.is_empty():
 		return
 	_hover_progress = clampf(1.0 - (_glossary_timer.time_left / glossary_hover_delay), 0.0, 1.0)
-	_hover_ring.position = get_global_mouse_position() + Vector2(16, 16)
+	_update_hover_ring_position()
 	_hover_ring.queue_redraw()
+
+
+func _update_hover_ring_position() -> void:
+	# O anel e filho deste controle: use coordenadas locais e mantenha-o
+	# acima e a direita da ponta do cursor.
+	_hover_ring.position = get_local_mouse_position() + Vector2(12.0, -28.0)
+
 
 func _on_term_hover_started(meta: Variant) -> void:
 	_hovered_term = str(meta)
 	_hover_progress = 0.0
 	_hover_ring.show()
-	_hover_ring.position = get_global_mouse_position() + Vector2(16, 16)
+	_update_hover_ring_position()
 	_hover_ring.queue_redraw()
 	_glossary_timer.start()
 
 
 func _on_term_hover_ended(_meta: Variant) -> void:
+	_hide_glossary_hover()
+
+
+func _on_text_mouse_exited() -> void:
+	_hide_glossary_hover()
+
+
+func _hide_glossary_hover() -> void:
 	_hovered_term = ""
 	_hover_progress = 0.0
 	_hover_ring.hide()
