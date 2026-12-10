@@ -148,7 +148,7 @@ func can_accept_debug_choice() -> bool:
 
 ## Aplica uma escolha solicitada pelo painel de debug, respeitando o bloqueio da carta.
 func commit_debug_choice(side: String) -> bool:
-	if not can_accept_debug_choice() or not ["left", "right"].has(side):
+	if not can_accept_debug_choice() or (side != "left" and side != "right"):
 		return false
 	_locked = true
 	preview_changed.emit("", 0.0)
