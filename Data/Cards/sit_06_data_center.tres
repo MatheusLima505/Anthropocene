@@ -1,27 +1,32 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://bhdvk7nja06ia"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://bhdvk7nja06ia"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Data center.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
-label = "Aceitar com tarifa especial"
-dinheiro = 0.1
-ambiente = -0.05
+label = "Aceitar"
+dinheiro = 0.10
+ambiente = -0.10
 energia = -0.05
 satisfacao = -0.05
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
 label = "Recusar"
-dinheiro = -0.1
-ambiente = 0.0
-energia = 0.0
+dinheiro = -0.10
+ambiente = 0.00
+energia = 0.00
 satisfacao = 0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Data center"
 text = "Uma gigante de tecnologia quer construir um data center no estado, mas exige energia barata e estável, o que pressionaria a rede."
+glossary = {
+"data center": "Data center é um prédio com milhares de computadores (servidores) ligados 24 horas por dia, que também precisam de refrigeração. Por isso consome muita eletricidade e exige uma rede estável."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
