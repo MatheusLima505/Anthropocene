@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
-[ext_resource type="Texture2D" path="res://Assets/Portraits/images (6).jpg" id="3_portrait"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Energia solar.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
 label = "Instalar em todos os prédios"
-dinheiro = -0.1
+dinheiro = -0.10
 ambiente = 0.05
-energia = 0.1
+energia = 0.10
 satisfacao = -0.05
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
 label = "Começar por hospitais e escolas"
-dinheiro = -0.1
-ambiente = 0.0
+dinheiro = -0.10
+ambiente = 0.00
 energia = 0.05
 satisfacao = 0.05
 
@@ -25,5 +25,8 @@ script = ExtResource("1_card")
 portrait = ExtResource("3_portrait")
 character_name = "Energia solar"
 text = "Escolas, hospitais e secretarias poderiam gerar a própria energia com painéis solares, mas a instalação tem alto custo inicial."
+glossary = {
+"painéis solares": "Energia solar fotovoltaica é a eletricidade gerada por painéis que convertem a luz do sol, sem emissões durante a operação. O custo de instalação é alto no início, mas a conta de luz cai ao longo dos anos. A geração para à noite e cai em dias nublados, e os painéis precisam de descarte adequado ao fim da vida útil."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
