@@ -46,6 +46,15 @@ func apply_choice(choice: ChoiceData) -> void:
 	_check_game_over()
 
 
+## Ajuste manual usado exclusivamente pelo painel de debug durante testes.
+func debug_adjust_stat(stat_name: String, amount: float) -> void:
+	if not OS.is_debug_build() or is_game_over or not STAT_NAMES.has(stat_name):
+		return
+	stats[stat_name] = clampf(float(stats[stat_name]) + amount, 0.0, 1.0)
+	stats_changed.emit(stats.duplicate())
+	_check_game_over()
+
+
 func _check_game_over() -> void:
 	for stat_name in STAT_NAMES:
 		var value: float = stats[stat_name]
