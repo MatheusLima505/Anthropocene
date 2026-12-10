@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://cr8k1d8emak5n"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://cr8k1d8emak5n"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Biogás.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
 label = "Construir a usina"
-dinheiro = -0.1
-ambiente = 0.1
+dinheiro = -0.10
+ambiente = 0.10
 energia = 0.05
 satisfacao = -0.05
 
@@ -15,13 +16,17 @@ satisfacao = -0.05
 script = ExtResource("2_choice")
 label = "Conceder à iniciativa privada"
 dinheiro = 0.05
-ambiente = -0.05
+ambiente = 0.00
 energia = 0.05
 satisfacao = -0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Biogás"
 text = "O aterro da capital emite metano. Uma usina de biogás poderia aproveitá-lo para gerar eletricidade."
+glossary = {
+"biogás": "O lixo orgânico enterrado no aterro se decompõe sem oxigênio e libera metano, um gás de efeito estufa cerca de 28 vezes mais potente que o gás carbônico em 100 anos. O biogás é esse gás captado e queimado para gerar eletricidade, o que reduz o aquecimento global e ainda produz energia."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
