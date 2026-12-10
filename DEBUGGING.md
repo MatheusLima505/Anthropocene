@@ -30,6 +30,6 @@ As escolhas por atalho e pelos botões são ignoradas enquanto a carta estiver a
 
 ## Onde ver erros
 
-O projeto agora inicia em tela cheia. A proporção vertical original é preservada; em monitores com proporção diferente, podem aparecer faixas laterais.
+O projeto inicia em tela cheia e usa o modo de expansão do viewport: o conteúdo mantém suas proporções, a área lógica cresce para preencher telas mais largas/altas e o fundo do menu cobre todo o espaço. O fundo do menu pode ser cortado nas bordas para cobrir proporções diferentes, mas os elementos de jogo não são deformados.
 
 Durante a execução pelo editor, consulte as abas **Debugger** e **Output**. O painel do jogo complementa esses recursos com o estado atual e os últimos eventos; ele não substitui a pilha de chamadas nem os erros do depurador do Godot.
