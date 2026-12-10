@@ -198,7 +198,7 @@ func _debug_set_card(resource_path: String) -> void:
 	if _choice_in_progress or game_state.is_game_over:
 		_debug_log("Selecao de carta ignorada: reinicie a partida antes de trocar a carta.")
 		return
-	if not card_view.can_accept_debug_choice() or card_view.is_animation_in_progress() or card_view.is_dragging():
+	if card_view.is_animation_in_progress() or card_view.is_dragging():
 		_debug_log("Selecao de carta ignorada: aguarde a carta ficar parada.")
 		return
 	var selected_card: CardData = deck.debug_pick_card(resource_path)
@@ -206,6 +206,8 @@ func _debug_set_card(resource_path: String) -> void:
 		_debug_log("ERRO: nao foi possivel carregar a carta: %s" % resource_path)
 		return
 	_choice_in_progress = true
+	game_finished.hide()
+	game_over_panel.hide()
 	_current_card = selected_card
 	card_view.set_card(_current_card)
 	_debug_log("Carta definida manualmente: %s" % _current_card.character_name)
