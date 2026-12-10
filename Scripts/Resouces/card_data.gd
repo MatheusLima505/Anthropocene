@@ -8,6 +8,11 @@ extends Resource
 ## Dicionario de termos destacados e suas explicacoes.
 ## Ex.: {"subsídio": "Ajuda financeira concedida pelo governo a uma atividade."}
 @export var glossary: Dictionary = {}
+
+@export_group("Aparência")
+@export_tooltip("Imagem específica desta carta. Se ficar vazia, uma imagem aleatória de Assets/Portraits será usada.")
 @export var portrait: Texture2D
+
+@export_group("Escolhas")
 @export var left: ChoiceData
 @export var right: ChoiceData
