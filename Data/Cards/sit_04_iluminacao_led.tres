@@ -1,27 +1,32 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://bvtbgt7b0uess"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://bvtbgt7b0uess"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Iluminação LED.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
-label = "Trocar todos os postes"
-dinheiro = -0.1
-ambiente = 0.0
-energia = 0.1
-satisfacao = 0.0
+label = "Apoiar a troca"
+dinheiro = -0.10
+ambiente = 0.05
+energia = 0.10
+satisfacao = 0.00
 
 [sub_resource type="Resource" id="Resource_right"]
 script = ExtResource("2_choice")
 label = "Não fazer nada"
 dinheiro = 0.05
-ambiente = 0.0
+ambiente = 0.00
 energia = -0.05
 satisfacao = -0.05
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Iluminação LED"
-text = "Mais da metade dos postes ainda usa lâmpadas de vapor de sódio, que gastam muito. Um programa de troca por LED reduziria o consumo."
+text = "Mais da metade dos postes ainda usa lâmpadas de vapor de sódio, que gastam muito. A iluminação pública é responsabilidade dos municípios, mas o estado pode apoiar um programa de troca por LED, que reduziria o consumo e as emissões associadas à geração de energia."
+glossary = {
+"lâmpadas de vapor de sódio": "A lâmpada de vapor de sódio (luz amarelada) gasta muito mais energia e dura menos que a LED, que ilumina o mesmo espaço com bem menos eletricidade."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
