@@ -10,6 +10,8 @@ anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 640.0
 script = ExtResource("1_script")
+portraits_folder = null
+glossary_hover_delay = null
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
@@ -57,11 +59,8 @@ custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 22
-text = "Texto da carta"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
 bbcode_enabled = true
+text = "Texto da carta"
 fit_content = true
 scroll_active = false
 
