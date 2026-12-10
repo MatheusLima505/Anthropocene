@@ -10,7 +10,7 @@ extends Resource
 @export var glossary: Dictionary = {}
 
 @export_group("Aparência")
-@export_tooltip("Imagem específica desta carta. Se ficar vazia, uma imagem aleatória de Assets/Portraits será usada.")
+## Se ficar vazia, uma imagem aleatoria de Assets/Portraits sera usada.
 @export var portrait: Texture2D
 
 @export_group("Escolhas")
