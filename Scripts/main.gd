@@ -158,8 +158,10 @@ func _setup_debug_tools() -> void:
 	_debug_overlay = DebugOverlay.new()
 	add_child(_debug_overlay)
 	_debug_overlay.choose_requested.connect(_debug_choose)
+	_debug_overlay.card_requested.connect(_debug_set_card)
 	_debug_overlay.reset_requested.connect(_debug_restart)
 	_debug_overlay.stat_adjust_requested.connect(_debug_adjust_stat)
+	_debug_overlay.set_card_options(deck.cards)
 	_debug_log("Ferramentas de debug ativas. F3 abre/fecha o painel.")
 
 
@@ -190,6 +192,26 @@ func _debug_choose(side: String) -> void:
 		return
 	if not card_view.commit_debug_choice(side):
 		_debug_log("Escolha de debug ignorada: carta ainda esta animando ou sendo arrastada.")
+
+
+func _debug_set_card(resource_path: String) -> void:
+	if _choice_in_progress or game_state.is_game_over:
+		_debug_log("Selecao de carta ignorada: reinicie a partida antes de trocar a carta.")
+		return
+	if not card_view.can_accept_debug_choice() or card_view.is_animation_in_progress() or card_view.is_dragging():
+		_debug_log("Selecao de carta ignorada: aguarde a carta ficar parada.")
+		return
+	var selected_card: CardData = deck.debug_pick_card(resource_path)
+	if selected_card == null:
+		_debug_log("ERRO: nao foi possivel carregar a carta: %s" % resource_path)
+		return
+	_choice_in_progress = true
+	_current_card = selected_card
+	card_view.set_card(_current_card)
+	_debug_log("Carta definida manualmente: %s" % _current_card.character_name)
+	await card_view.animate_in()
+	_choice_in_progress = false
+	_refresh_debug_snapshot()
 
 
 func _debug_restart() -> void:
