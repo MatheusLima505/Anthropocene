@@ -9,6 +9,10 @@ const GameFinishedScene := preload("res://Scenes/GameFinished.tscn")
 var game_finished: GameFinished
 
 @export_dir var cards_folder: String = "res://Data/Cards"
+@export var debug_tools_enabled: bool = true
+
+var _debug_overlay: DebugOverlay
+var _choice_in_progress: bool = false
 
 const GAME_OVER_MESSAGES := {
 	"dinheiro_low": "Os cofres esvaziaram. A cidade faliu.",
@@ -56,6 +60,7 @@ func _ready() -> void:
 	add_child(game_finished)
 	game_finished.restart_pressed.connect(_on_restart_pressed)
 	game_finished.menu_pressed.connect(_on_menu_pressed)
+	_setup_debug_tools()
 	# Espera um frame para o layout se assentar antes de guardar a posicao da carta.
 	await get_tree().process_frame
 	card_view.capture_home()
@@ -67,27 +72,44 @@ func _ready() -> void:
 func _show_next_card() -> void:
 	_current_card = deck.next_card()
 	if _current_card == null:
+		_refresh_debug_snapshot()
 		if deck.cards.is_empty():
 			push_error("Sem cartas! Confira a pasta: " + cards_folder)
+			_debug_log("ERRO: nenhuma carta foi carregada.")
 		else:
+			_debug_log("Todas as cartas foram utilizadas; mandato concluido.")
 			game_finished.show_result(game_state.years_reigned, game_state.stats)
 		return
 	card_view.set_card(_current_card)
+	_debug_log("Carta carregada: %s" % _current_card.character_name)
 	await card_view.animate_in()
+	_refresh_debug_snapshot()
 
 
 func _on_choice_committed(side: String) -> void:
+	if _choice_in_progress or _current_card == null:
+		return
+	_choice_in_progress = true
 	var choice: ChoiceData = _current_card.left if side == "left" else _current_card.right
+	if choice == null:
+		push_error("A carta atual nao possui uma escolha valida para: " + side)
+		_debug_log("ERRO: escolha ausente no lado %s." % side)
+		_choice_in_progress = false
+		return
+	_debug_log("Escolha %s: %s" % [side, choice.label])
 	game_state.apply_choice(choice)
 	await card_view.animate_out(side)
 	if game_state.is_game_over:
 		game_over_panel.show()
 	else:
 		await _show_next_card()
+	_choice_in_progress = false
+	_refresh_debug_snapshot()
 
 
 func _on_stats_changed(stats: Dictionary) -> void:
 	_update_bars(stats, true)
+	_refresh_debug_snapshot()
 
 
 func _update_bars(stats: Dictionary, animated: bool) -> void:
@@ -104,18 +126,111 @@ func _on_game_over(stat_name: String, is_low: bool) -> void:
 	var key := "%s_%s" % [stat_name, "low" if is_low else "high"]
 	var message: String = GAME_OVER_MESSAGES.get(key, "Fim de jogo.")
 	game_over_label.text = "%s\n\nVoce durou %d anos." % [message, game_state.years_reigned]
+	game_over_panel.show()
+	_debug_log("GAME OVER: %s (%s)." % [stat_name, "baixo" if is_low else "alto"])
 
 
 func _on_restart_pressed() -> void:
+	_choice_in_progress = false
 	game_over_panel.hide()
 	game_finished.hide()
 	game_state.reset()
 	deck.reset()
+	_debug_log("Partida reiniciada.")
 	await _show_next_card()
 
 
 func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file(menu_scene)
+
+
+func _setup_debug_tools() -> void:
+	if not debug_tools_enabled or not OS.is_debug_build():
+		return
+	_debug_overlay = DebugOverlay.new()
+	add_child(_debug_overlay)
+	_debug_overlay.choose_requested.connect(_debug_choose)
+	_debug_overlay.reset_requested.connect(_debug_restart)
+	_debug_overlay.stat_adjust_requested.connect(_debug_adjust_stat)
+	_debug_log("Ferramentas de debug ativas. F3 abre/fecha o painel.")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _debug_overlay == null or not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	match key_event.keycode:
+		KEY_F3:
+			_debug_overlay.toggle()
+			get_viewport().set_input_as_handled()
+		KEY_F4:
+			_debug_choose("left")
+			get_viewport().set_input_as_handled()
+		KEY_F5:
+			_debug_choose("right")
+			get_viewport().set_input_as_handled()
+		KEY_F6:
+			_debug_restart()
+			get_viewport().set_input_as_handled()
+
+
+func _debug_choose(side: String) -> void:
+	if _choice_in_progress or game_state.is_game_over or _current_card == null:
+		_debug_log("Escolha de debug ignorada: partida sem escolha disponivel.")
+		return
+	if not card_view.commit_debug_choice(side):
+		_debug_log("Escolha de debug ignorada: carta ainda esta animando ou sendo arrastada.")
+
+
+func _debug_restart() -> void:
+	if _choice_in_progress:
+		_debug_log("Aguarde a animacao atual antes de reiniciar.")
+		return
+	_on_restart_pressed()
+
+
+func _debug_adjust_stat(stat_name: String, amount: float) -> void:
+	if _choice_in_progress or game_state.is_game_over:
+		_debug_log("Ajuste ignorado: finalize ou reinicie a partida primeiro.")
+		return
+	var before: float = float(game_state.stats.get(stat_name, 0.0))
+	game_state.debug_adjust_stat(stat_name, amount)
+	var after: float = float(game_state.stats.get(stat_name, before))
+	_debug_log("%s: %d%% -> %d%%" % [stat_name, roundi(before * 100.0), roundi(after * 100.0)])
+
+
+func _debug_log(message: String) -> void:
+	print("[DEBUG] " + message)
+	if _debug_overlay != null and is_instance_valid(_debug_overlay):
+		_debug_overlay.add_log(message)
+		_refresh_debug_snapshot()
+
+
+func _refresh_debug_snapshot() -> void:
+	if _debug_overlay == null or not is_instance_valid(_debug_overlay):
+		return
+	var card_name := "Nenhuma"
+	var left_label := "—"
+	var right_label := "—"
+	if _current_card != null:
+		card_name = _current_card.character_name
+		if _current_card.left != null:
+			left_label = _current_card.left.label
+		if _current_card.right != null:
+			right_label = _current_card.right.label
+	_debug_overlay.update_snapshot({
+		"year": game_state.years_reigned,
+		"cards_total": deck.cards.size(),
+		"cards_used": deck.cards.size() - deck.get_remaining_count(),
+		"cards_left": deck.get_remaining_count(),
+		"card_name": card_name,
+		"left_choice": left_label,
+		"right_choice": right_label,
+		"stats": game_state.stats,
+	})
+
 
 ## Cria um ponto (inicialmente escondido) embaixo de cada barra.
 func _create_dots() -> void:
