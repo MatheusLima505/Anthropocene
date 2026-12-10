@@ -96,7 +96,15 @@ func _on_choice_committed(side: String) -> void:
 		_debug_log("ERRO: escolha ausente no lado %s." % side)
 		_choice_in_progress = false
 		return
-	_debug_log("Escolha %s: %s" % [side, choice.label])
+	var effects: Dictionary = choice.get_effects()
+	_debug_log("Escolha %s: %s | Δ D:%+.2f A:%+.2f E:%+.2f S:%+.2f" % [
+		side,
+		choice.label,
+		effects["dinheiro"],
+		effects["ambiente"],
+		effects["energia"],
+		effects["satisfacao"],
+	])
 	game_state.apply_choice(choice)
 	await card_view.animate_out(side)
 	if game_state.is_game_over:
@@ -202,20 +210,23 @@ func _debug_adjust_stat(stat_name: String, amount: float) -> void:
 
 
 func _debug_log(message: String) -> void:
+	if _debug_overlay == null or not is_instance_valid(_debug_overlay):
+		return
 	print("[DEBUG] " + message)
-	if _debug_overlay != null and is_instance_valid(_debug_overlay):
-		_debug_overlay.add_log(message)
-		_refresh_debug_snapshot()
+	_debug_overlay.add_log(message)
+	_refresh_debug_snapshot()
 
 
 func _refresh_debug_snapshot() -> void:
 	if _debug_overlay == null or not is_instance_valid(_debug_overlay):
 		return
 	var card_name := "Nenhuma"
+	var card_path := "—"
 	var left_label := "—"
 	var right_label := "—"
 	if _current_card != null:
 		card_name = _current_card.character_name
+		card_path = _current_card.resource_path
 		if _current_card.left != null:
 			left_label = _current_card.left.label
 		if _current_card.right != null:
@@ -226,6 +237,7 @@ func _refresh_debug_snapshot() -> void:
 		"cards_used": deck.cards.size() - deck.get_remaining_count(),
 		"cards_left": deck.get_remaining_count(),
 		"card_name": card_name,
+		"card_path": card_path,
 		"left_choice": left_label,
 		"right_choice": right_label,
 		"stats": game_state.stats,
