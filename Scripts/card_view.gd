@@ -7,6 +7,10 @@ var _pool: Array[Texture2D] = []
 var _glossary_timer: Timer
 var _glossary_popup: PopupPanel
 var _glossary_label: Label
+var _glossary_panel: PanelContainer
+var _hover_ring: Control
+var _hover_ring_position: Vector2 = Vector2.ZERO
+var _hover_progress: float = 0.0
 var _hovered_term: String = ""
 ## Desenha a carta e cuida do arrasto (swipe).
 ## Nao conhece o GameState: so avisa com choice_committed("left" ou "right").
@@ -41,6 +45,13 @@ func _ready() -> void:
 
 
 func _setup_glossary_popup() -> void:
+	_hover_ring = Control.new()
+	_hover_ring.custom_minimum_size = Vector2(28, 28)
+	_hover_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hover_ring.draw.connect(_draw_hover_ring)
+	_hover_ring.hide()
+	add_child(_hover_ring)
+
 	_glossary_timer = Timer.new()
 	_glossary_timer.one_shot = true
 	_glossary_timer.wait_time = glossary_hover_delay
@@ -48,16 +59,24 @@ func _setup_glossary_popup() -> void:
 	_glossary_timer.timeout.connect(_show_glossary_popup)
 
 	_glossary_popup = PopupPanel.new()
-	_glossary_popup.borderless = false
+	_glossary_popup.borderless = true
 	_glossary_popup.transient = true
+	_glossary_popup.transparent_bg = true
+	_glossary_panel = PanelContainer.new()
+	_glossary_panel.custom_minimum_size = Vector2(250, 0)
+	var popup_style := StyleBoxFlat.new()
+	popup_style.bg_color = Color("202b35")
+	popup_style.border_color = Color("67d8c0")
+	popup_style.set_border_width_all(2)
+	popup_style.set_corner_radius_all(12)
+	popup_style.set_content_margin_all(16)
+	_glossary_panel.add_theme_stylebox_override("panel", popup_style)
 	_glossary_label = Label.new()
 	_glossary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_glossary_label.custom_minimum_size = Vector2(220, 0)
-	_glossary_label.add_theme_constant_override("margin_left", 12)
-	_glossary_label.add_theme_constant_override("margin_right", 12)
-	_glossary_label.add_theme_constant_override("margin_top", 10)
-	_glossary_label.add_theme_constant_override("margin_bottom", 10)
-	_glossary_popup.add_child(_glossary_label)
+	_glossary_label.add_theme_color_override("font_color", Color("eaf4f3"))
+	_glossary_label.add_theme_font_size_override("font_size", 17)
+	_glossary_panel.add_child(_glossary_label)
+	_glossary_popup.add_child(_glossary_panel)
 	add_child(_glossary_popup)
 
 
@@ -68,21 +87,39 @@ func _show_glossary_popup() -> void:
 	if explanation.is_empty():
 		return
 	_glossary_label.text = explanation
-	_glossary_label.size = Vector2(260, 0)
-	_glossary_label.reset_size()
-	var popup_size := _glossary_label.get_combined_minimum_size() + Vector2(24, 20)
-	_glossary_popup.size = Vector2i(ceil(popup_size.x), ceil(popup_size.y))
-	_glossary_popup.position = Vector2i(get_global_mouse_position() + Vector2(14, 14))
+	_glossary_panel.reset_size()
+	_glossary_popup.reset_size()
+	_glossary_popup.position = Vector2i(get_global_mouse_position() + Vector2(18, 18))
 	_glossary_popup.popup()
 
 
+
+func _draw_hover_ring() -> void:
+	var center := _hover_ring.size / 2.0
+	var radius := 10.0
+	_hover_ring.draw_arc(center, radius, 0.0, TAU, 48, Color("52616c"), 3.0, true)
+	_hover_ring.draw_arc(center, radius, -PI / 2.0, -PI / 2.0 + TAU * _hover_progress, 48, Color("67d8c0"), 3.0, true)
+
+func _process(_delta: float) -> void:
+	if _hovered_term.is_empty():
+		return
+	_hover_progress = clampf(1.0 - (_glossary_timer.time_left / glossary_hover_delay), 0.0, 1.0)
+	_hover_ring.position = get_global_mouse_position() + Vector2(16, 16)
+	_hover_ring.queue_redraw()
+
 func _on_term_hover_started(meta: Variant) -> void:
 	_hovered_term = str(meta)
+	_hover_progress = 0.0
+	_hover_ring.show()
+	_hover_ring.position = get_global_mouse_position() + Vector2(16, 16)
+	_hover_ring.queue_redraw()
 	_glossary_timer.start()
 
 
 func _on_term_hover_ended(_meta: Variant) -> void:
 	_hovered_term = ""
+	_hover_progress = 0.0
+	_hover_ring.hide()
 	_glossary_timer.stop()
 	if _glossary_popup.visible:
 		_glossary_popup.hide()
@@ -123,7 +160,7 @@ func _render_card_text(source_text: String, glossary: Dictionary) -> void:
 			rendered += remaining
 			break
 		rendered += remaining.substr(0, match_start)
-		rendered += "[url=" + match_term.c_escape() + "]" + match_term.c_escape() + "[/url]"
+		rendered += "[color=#67d8c0][url=" + match_term.c_escape() + "]" + match_term.c_escape() + "[/url][/color]"
 		remaining = remaining.substr(match_start + match_term.length())
 	text_label.append_text(rendered)
 
