@@ -49,6 +49,7 @@ func _build_ui() -> void:
 	_panel.position = Vector2(14, 138)
 	_panel.custom_minimum_size = Vector2(410, 840)
 	_panel.size = Vector2(410, 840)
+	_panel.scale = Vector2(0.85, 0.85)
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.055, 0.075, 0.09, 0.97)
