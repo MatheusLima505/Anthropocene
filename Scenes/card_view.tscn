@@ -52,14 +52,18 @@ texture = ExtResource("2_tex")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="TextLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="TextLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 22
 text = "Texto da carta"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="ChoicePreview" type="Label" parent="Panel"]
 modulate = Color(1, 1, 1, 0)
