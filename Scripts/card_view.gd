@@ -324,6 +324,10 @@ func _load_portraits() -> void:
 
 
 func _pick_portrait(data: CardData) -> Texture2D:
+	# Uma imagem definida no recurso sempre tem prioridade.
+	if data.portrait != null:
+		return data.portrait
+	# Sem imagem específica, sorteia uma das imagens em Assets/Portraits.
 	if not _pool.is_empty():
 		return _pool.pick_random()
-	return data.portrait
+	return null
