@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Éolica no mar.jpeg" id="3_portrait"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Aprovar, monitorando"
+dinheiro = -0.10
+ambiente = 0.00
+energia = 0.10
+satisfacao = 0.05
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Aprovar sem consulta"
+dinheiro = 0.05
+ambiente = -0.05
+energia = 0.10
+satisfacao = -0.10
+
+[resource]
+script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
+character_name = "Eólica no mar"
+text = "Uma empresa quer instalar turbinas eólicas no mar, perto de uma comunidade de pescadores artesanais. O vento é forte e constante e o potencial de geração é grande, mas a obra pode afetar as áreas de pesca."
+glossary = {
+"turbinas eólicas no mar": "A eólica offshore é o parque eólico instalado no mar, onde o vento costuma ser mais forte e constante do que em terra. A construção e a operação podem afetar peixes, aves e a pesca, por isso exigem estudos ambientais."
+}
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")
