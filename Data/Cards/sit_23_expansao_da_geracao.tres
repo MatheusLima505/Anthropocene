@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Expansão da geração.jpeg" id="3_portrait"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Usina a gás natural"
+dinheiro = 0.05
+ambiente = -0.10
+energia = 0.10
+satisfacao = 0.00
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Solar e eólica com baterias"
+dinheiro = -0.10
+ambiente = 0.10
+energia = 0.05
+satisfacao = 0.00
+
+[resource]
+script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
+character_name = "Expansão da geração"
+text = "O consumo de energia no estado cresce a cada ano e a oferta atual não será suficiente. O estado pode contratar uma usina a gás natural, mais barata e rápida de construir, ou investir em usinas solares e eólicas com baterias, que levam mais tempo e custam mais no início."
+glossary = {
+"gás natural": "O gás natural é um combustível fóssil usado em termelétricas. Emite menos gás carbônico que o carvão ou o óleo, mas ainda emite, e seu preço varia. Entra em operação rápido e atende picos de consumo."
+}
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")
