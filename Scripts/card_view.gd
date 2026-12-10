@@ -146,6 +146,10 @@ func can_accept_debug_choice() -> bool:
 	return not _locked and not _dragging and card_data != null
 
 
+func is_animation_in_progress() -> bool:
+	return _tween != null and _tween.is_running()
+
+
 ## Aplica uma escolha solicitada pelo painel de debug, respeitando o bloqueio da carta.
 func commit_debug_choice(side: String) -> bool:
 	if not can_accept_debug_choice() or (side != "left" and side != "right"):
