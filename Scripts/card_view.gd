@@ -2,18 +2,22 @@ class_name CardView
 extends Control
 
 @export_dir var portraits_folder: String = "res://Assets/Portraits"
+@export var glossary_hover_delay: float = 1.0
 var _pool: Array[Texture2D] = []
+var _glossary_timer: Timer
+var _glossary_popup: PopupPanel
+var _glossary_label: Label
+var _hovered_term: String = ""
 ## Desenha a carta e cuida do arrasto (swipe).
 ## Nao conhece o GameState: so avisa com choice_committed("left" ou "right").
 
 signal choice_committed(side: String)
 signal preview_changed(side: String, strength: float)  # side "" = esconder previa
 
-const DRAG_THRESHOLD := 140.0   # distancia (px) para confirmar a escolha
-const MAX_ROTATION_DEG := 12.0  # inclinacao maxima durante o arrasto
+const DRAG_THRESHOLD := 140.0
+const MAX_ROTATION_DEG := 12.0
 
 var card_data: CardData
-
 var _home_position: Vector2
 var _drag_start_x: float = 0.0
 var _dragging: bool = false
@@ -22,7 +26,7 @@ var _tween: Tween
 
 @onready var character_label: Label = $Panel/Margin/VBox/CharacterLabel
 @onready var portrait: TextureRect = $Panel/Margin/VBox/Portrait
-@onready var text_label: Label = $Panel/Margin/VBox/TextLabel
+@onready var text_label: RichTextLabel = $Panel/Margin/VBox/TextLabel
 @onready var choice_preview: Label = $Panel/ChoicePreview
 
 
@@ -31,6 +35,55 @@ func _ready() -> void:
 	resized.connect(func(): pivot_offset = size / 2.0)
 	choice_preview.modulate.a = 0.0
 	_load_portraits()
+	_setup_glossary_popup()
+
+
+func _setup_glossary_popup() -> void:
+	_glossary_timer = Timer.new()
+	_glossary_timer.one_shot = true
+	_glossary_timer.wait_time = glossary_hover_delay
+	add_child(_glossary_timer)
+	_glossary_timer.timeout.connect(_show_glossary_popup)
+
+	_glossary_popup = PopupPanel.new()
+	_glossary_popup.borderless = false
+	_glossary_popup.transient = true
+	_glossary_label = Label.new()
+	_glossary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_glossary_label.custom_minimum_size = Vector2(220, 0)
+	_glossary_label.add_theme_constant_override("margin_left", 12)
+	_glossary_label.add_theme_constant_override("margin_right", 12)
+	_glossary_label.add_theme_constant_override("margin_top", 10)
+	_glossary_label.add_theme_constant_override("margin_bottom", 10)
+	_glossary_popup.add_child(_glossary_label)
+	add_child(_glossary_popup)
+
+
+func _show_glossary_popup() -> void:
+	if _hovered_term.is_empty() or card_data == null:
+		return
+	var explanation: String = str(card_data.glossary.get(_hovered_term, ""))
+	if explanation.is_empty():
+		return
+	_glossary_label.text = explanation
+	_glossary_label.size = Vector2(260, 0)
+	_glossary_label.reset_size()
+	var popup_size := _glossary_label.get_combined_minimum_size() + Vector2(24, 20)
+	_glossary_popup.size = Vector2i(ceil(popup_size.x), ceil(popup_size.y))
+	_glossary_popup.position = Vector2i(get_global_mouse_position() + Vector2(14, 14))
+	_glossary_popup.popup()
+
+
+func _on_term_hover_started(meta: Variant) -> void:
+	_hovered_term = str(meta)
+	_glossary_timer.start()
+
+
+func _on_term_hover_ended(_meta: Variant) -> void:
+	_hovered_term = ""
+	_glossary_timer.stop()
+	if _glossary_popup.visible:
+		_glossary_popup.hide()
 
 
 ## O Main chama isto depois do primeiro frame, quando o layout ja se assentou.
@@ -42,8 +95,37 @@ func set_card(data: CardData) -> void:
 	card_data = data
 	_locked = true
 	character_label.text = data.character_name
-	text_label.text = data.text
+	_render_card_text(data.text, data.glossary)
 	portrait.texture = _pick_portrait(data)
+
+
+func _render_card_text(source_text: String, glossary: Dictionary) -> void:
+	text_label.clear()
+	text_label.bbcode_enabled = true
+	text_label.fit_content = true
+	text_label.scroll_active = false
+	var terms: Array = glossary.keys()
+	terms.sort_custom(func(a, b): return str(a).length() > str(b).length())
+	var remaining := source_text
+	var rendered := ""
+	while not remaining.is_empty():
+		var match_start := -1
+		var match_term := ""
+		for term in terms:
+			var term_text := str(term)
+			var idx := remaining.find(term_text)
+			if idx >= 0 and (match_start == -1 or idx < match_start):
+				match_start = idx
+				match_term = term_text
+		if match_start == -1:
+			rendered += remaining
+			break
+		rendered += remaining.substr(0, match_start)
+		rendered += "[url=" + match_term.c_escape() + "]" + match_term.c_escape() + "[/url]"
+		remaining = remaining.substr(match_start + match_term.length())
+	text_label.append_text(rendered)
+	text_label.meta_hover_started.connect(_on_term_hover_started)
+	text_label.meta_hover_ended.connect(_on_term_hover_ended)
 
 
 func animate_in() -> void:
@@ -53,8 +135,7 @@ func animate_in() -> void:
 	modulate.a = 0.0
 	choice_preview.modulate.a = 0.0
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position:y", _home_position.y, 0.3) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position:y", _home_position.y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self, "modulate:a", 1.0, 0.3)
 	await _tween.finished
 	_locked = false
@@ -64,8 +145,7 @@ func animate_out(side: String) -> void:
 	var dir := 1.0 if side == "right" else -1.0
 	_kill_tween()
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position:x", _home_position.x + dir * 900.0, 0.25) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "position:x", _home_position.x + dir * 900.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(self, "rotation", deg_to_rad(20.0) * dir, 0.25)
 	_tween.tween_property(self, "modulate:a", 0.0, 0.25)
 	await _tween.finished
@@ -98,8 +178,7 @@ func _update_drag() -> void:
 func _update_preview(strength: float) -> void:
 	var choice: ChoiceData = card_data.left if strength < 0.0 else card_data.right
 	choice_preview.text = choice.label if choice != null else ""
-	choice_preview.horizontal_alignment = \
-		HORIZONTAL_ALIGNMENT_LEFT if strength < 0.0 else HORIZONTAL_ALIGNMENT_RIGHT
+	choice_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if strength < 0.0 else HORIZONTAL_ALIGNMENT_RIGHT
 	choice_preview.modulate.a = absf(strength)
 
 
@@ -117,8 +196,7 @@ func _return_home() -> void:
 	_kill_tween()
 	preview_changed.emit("", 0.0)
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(self, "position", _home_position, 0.2) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "position", _home_position, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self, "rotation", 0.0, 0.2)
 	_tween.tween_property(choice_preview, "modulate:a", 0.0, 0.2)
 
@@ -127,6 +205,7 @@ func _kill_tween() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 
+
 func _load_portraits() -> void:
 	for file in DirAccess.get_files_at(portraits_folder):
 		if not file.ends_with(".import"):
@@ -134,6 +213,7 @@ func _load_portraits() -> void:
 		var res: Resource = load(portraits_folder.path_join(file.trim_suffix(".import")))
 		if res is Texture2D:
 			_pool.append(res)
+
 
 func _pick_portrait(data: CardData) -> Texture2D:
 	if not _pool.is_empty():
