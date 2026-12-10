@@ -21,6 +21,7 @@ O painel de debug é criado automaticamente quando o jogo roda em uma build de d
 ## Controles de teste
 
 - **Escolher esquerda/direita:** simula o swipe correspondente e percorre o mesmo fluxo normal de escolha e animação.
+- **Escolher carta para testar:** o seletor lista todas as cartas carregadas. Ao carregar uma carta, ela substitui a atual sem avançar o ano nem alterar os atributos. Se ainda não havia sido usada, ela é retirada do restante do baralho para não aparecer novamente por sorteio. Cartas já usadas podem ser carregadas de novo manualmente.
 - **Reiniciar partida:** reinicia atributos, ano e baralho.
 - **-10% / +10%:** altera o atributo selecionado em 0,1. Os limites continuam sendo 0 e 1; alcançar um limite aciona o game over normalmente.
 - **Eventos recentes:** registra carregamento de cartas, escolhas e seus efeitos, ajustes, reinício e game over. Os mesmos eventos aparecem no painel Output do editor com o prefixo `[DEBUG]`.
@@ -28,5 +29,7 @@ O painel de debug é criado automaticamente quando o jogo roda em uma build de d
 As escolhas por atalho e pelos botões são ignoradas enquanto a carta estiver animando, sendo arrastada ou quando a partida já terminou.
 
 ## Onde ver erros
+
+O projeto agora inicia em tela cheia. A proporção vertical original é preservada; em monitores com proporção diferente, podem aparecer faixas laterais.
 
 Durante a execução pelo editor, consulte as abas **Debugger** e **Output**. O painel do jogo complementa esses recursos com o estado atual e os últimos eventos; ele não substitui a pilha de chamadas nem os erros do depurador do Godot.
