@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Hidrogênio verde.jpeg" id="3_portrait"]
+
+[sub_resource type="Resource" id="Resource_left"]
+script = ExtResource("2_choice")
+label = "Aceitar"
+dinheiro = 0.10
+ambiente = 0.05
+energia = -0.10
+satisfacao = -0.05
+
+[sub_resource type="Resource" id="Resource_right"]
+script = ExtResource("2_choice")
+label = "Recusar"
+dinheiro = -0.10
+ambiente = 0.00
+energia = 0.00
+satisfacao = 0.05
+
+[resource]
+script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
+character_name = "Hidrogênio verde"
+text = "Investidores propõem um polo de hidrogênio verde no porto, com alto consumo de energia renovável e promessa de exportação."
+glossary = {
+"hidrogênio verde": "O hidrogênio verde é um combustível produzido separando a água em hidrogênio e oxigênio (eletrólise) com energia renovável. Pode substituir combustíveis fósseis em indústrias e navios, mas sua produção consome muita eletricidade."
+}
+left = SubResource("Resource_left")
+right = SubResource("Resource_right")
