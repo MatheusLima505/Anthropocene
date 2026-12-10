@@ -36,6 +36,8 @@ func _ready() -> void:
 	choice_preview.modulate.a = 0.0
 	_load_portraits()
 	_setup_glossary_popup()
+	text_label.meta_hover_started.connect(_on_term_hover_started)
+	text_label.meta_hover_ended.connect(_on_term_hover_ended)
 
 
 func _setup_glossary_popup() -> void:
@@ -124,8 +126,6 @@ func _render_card_text(source_text: String, glossary: Dictionary) -> void:
 		rendered += "[url=" + match_term.c_escape() + "]" + match_term.c_escape() + "[/url]"
 		remaining = remaining.substr(match_start + match_term.length())
 	text_label.append_text(rendered)
-	text_label.meta_hover_started.connect(_on_term_hover_started)
-	text_label.meta_hover_ended.connect(_on_term_hover_ended)
 
 
 func animate_in() -> void:
