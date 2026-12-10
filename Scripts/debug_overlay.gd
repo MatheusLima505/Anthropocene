@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Painel de ferramentas de desenvolvimento. Instanciado apenas em builds de debug.
 
 signal choose_requested(side: String)
+signal card_requested(resource_path: String)
 signal reset_requested
 signal stat_adjust_requested(stat_name: String, amount: float)
 
@@ -17,6 +18,7 @@ var _panel: PanelContainer
 var _performance_label: Label
 var _info_label: Label
 var _choice_label: Label
+var _card_select: OptionButton
 var _log_label: Label
 var _stat_value_labels: Dictionary = {}
 var _snapshot: Dictionary = {}
@@ -45,8 +47,8 @@ func _process(_delta: float) -> void:
 func _build_ui() -> void:
 	_panel = PanelContainer.new()
 	_panel.position = Vector2(14, 138)
-	_panel.custom_minimum_size = Vector2(390, 760)
-	_panel.size = Vector2(390, 760)
+	_panel.custom_minimum_size = Vector2(410, 840)
+	_panel.size = Vector2(410, 840)
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.055, 0.075, 0.09, 0.97)
@@ -88,6 +90,18 @@ func _build_ui() -> void:
 	body.add_child(_choice_label)
 
 	body.add_child(HSeparator.new())
+	var card_title := Label.new()
+	card_title.text = "ESCOLHER CARTA PARA TESTAR"
+	card_title.add_theme_color_override("font_color", Color("67d8c0"))
+	body.add_child(card_title)
+
+	var card_row := HBoxContainer.new()
+	body.add_child(card_row)
+	_card_select = OptionButton.new()
+	_card_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_card_select.custom_minimum_size.y = 36
+	card_row.add_child(_card_select)
+	card_row.add_child(_make_button("Carregar", Callable(self, "_request_selected_card")))
 
 	var choice_row := HBoxContainer.new()
 	body.add_child(choice_row)
@@ -150,6 +164,25 @@ func _make_button(caption: String, action: Callable) -> Button:
 	return button
 
 
+func set_card_options(cards: Array[CardData]) -> void:
+	_card_select.clear()
+	for card in cards:
+		if card == null:
+			continue
+		var filename := card.resource_path.get_file()
+		var display_name := card.character_name if not card.character_name.is_empty() else filename
+		_card_select.add_item("%s — %s" % [display_name, filename])
+		_card_select.set_item_metadata(_card_select.item_count - 1, card.resource_path)
+
+
+func _request_selected_card() -> void:
+	if _card_select.item_count == 0 or _card_select.selected < 0:
+		return
+	var selected_path: String = str(_card_select.get_item_metadata(_card_select.selected))
+	if not selected_path.is_empty():
+		card_requested.emit(selected_path)
+
+
 func _request_choice(side: String) -> void:
 	choose_requested.emit(side)
 
@@ -184,6 +217,12 @@ func update_snapshot(snapshot: Dictionary) -> void:
 		str(_snapshot.get("left_choice", "—")),
 		str(_snapshot.get("right_choice", "—")),
 	]
+	var current_path := str(_snapshot.get("card_path", ""))
+	if not current_path.is_empty():
+		for index in range(_card_select.item_count):
+			if str(_card_select.get_item_metadata(index)) == current_path:
+				_card_select.select(index)
+				break
 	for stat_name in _stat_value_labels:
 		var value: float = float(stats.get(stat_name, 0.0))
 		_stat_value_labels[stat_name].text = "%d%%" % roundi(value * 100.0)
