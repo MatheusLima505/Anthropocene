@@ -40,9 +40,12 @@ theme_override_constants/separation = 16
 
 [node name="CharacterLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 text = "Personagem"
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Portrait" type="TextureRect" parent="Panel/Margin/VBox"]
 layout_mode = 2
