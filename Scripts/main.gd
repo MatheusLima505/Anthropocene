@@ -193,7 +193,7 @@ func _debug_choose(side: String) -> void:
 
 
 func _debug_restart() -> void:
-	if _choice_in_progress:
+	if _choice_in_progress or card_view.is_animation_in_progress():
 		_debug_log("Aguarde a animacao atual antes de reiniciar.")
 		return
 	_on_restart_pressed()
