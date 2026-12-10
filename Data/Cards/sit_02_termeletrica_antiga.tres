@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://3rgtcc1qj1io"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://3rgtcc1qj1io"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Termelétrica antiga.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
@@ -15,13 +16,17 @@ satisfacao = -0.05
 script = ExtResource("2_choice")
 label = "Desativar aos poucos"
 dinheiro = -0.05
-ambiente = 0.1
-energia = -0.1
-satisfacao = 0.0
+ambiente = 0.10
+energia = -0.10
+satisfacao = 0.00
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Termelétrica antiga"
 text = "A principal termelétrica do estado tem mais de 40 anos, consome muito combustível e polui acima do permitido, mas ainda responde por boa parte da energia."
+glossary = {
+"termelétrica": "Termelétrica é a usina que queima um combustível (gás, carvão ou óleo) para produzir vapor e girar turbinas. Ela funciona mesmo sem sol, vento ou chuva, mas emite gás carbônico e outros poluentes."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
