@@ -97,7 +97,7 @@ func _on_choice_committed(side: String) -> void:
 		_choice_in_progress = false
 		return
 	var effects: Dictionary = choice.get_effects()
-	_debug_log("Escolha %s: %s | Δ D:%+.2f A:%+.2f E:%+.2f S:%+.2f" % [
+	_debug_log("Escolha %s: %s | Δ D:%.2f A:%.2f E:%.2f S:%.2f" % [
 		side,
 		choice.label,
 		effects["dinheiro"],
