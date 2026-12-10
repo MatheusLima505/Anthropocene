@@ -141,6 +141,11 @@ func _hide_glossary_hover() -> void:
 		_glossary_popup.hide()
 
 
+## Indica se os controles de debug podem aplicar uma escolha sem arrastar a carta.
+func can_accept_debug_choice() -> bool:
+	return not _locked and not _dragging and card_data != null
+
+
 ## O Main chama isto depois do primeiro frame, quando o layout ja se assentou.
 func capture_home() -> void:
 	_home_position = position
