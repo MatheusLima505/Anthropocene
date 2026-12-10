@@ -1,14 +1,15 @@
-[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3 uid="uid://cyofhj0ho2ex0"]
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3 uid="uid://cyofhj0ho2ex0"]
 
 [ext_resource type="Script" path="res://Scripts/Resouces/card_data.gd" id="1_card"]
 [ext_resource type="Script" path="res://Scripts/Resouces/choice_data.gd" id="2_choice"]
+[ext_resource type="Texture2D" path="res://Assets/Portraits/Selo de eficiência.jpeg" id="3_portrait"]
 
 [sub_resource type="Resource" id="Resource_left"]
 script = ExtResource("2_choice")
 label = "Tornar obrigatório"
-dinheiro = -0.1
+dinheiro = -0.10
 ambiente = 0.05
-energia = 0.1
+energia = 0.10
 satisfacao = -0.05
 
 [sub_resource type="Resource" id="Resource_right"]
@@ -17,11 +18,15 @@ label = "Deixar a critério do mercado"
 dinheiro = 0.05
 ambiente = -0.05
 energia = -0.05
-satisfacao = 0.0
+satisfacao = 0.00
 
 [resource]
 script = ExtResource("1_card")
+portrait = ExtResource("3_portrait")
 character_name = "Selo de eficiência"
 text = "Uma proposta exige que novos prédios tenham selo de eficiência energética (isolamento, ventilação natural, equipamentos eficientes)."
+glossary = {
+"selo de eficiência energética": "O selo (etiqueta) de eficiência energética classifica prédios e equipamentos conforme o consumo de energia; no Brasil, o PBE Edifica avalia edificações."
+}
 left = SubResource("Resource_left")
 right = SubResource("Resource_right")
