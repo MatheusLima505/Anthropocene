@@ -33,7 +33,12 @@ var _tween: Tween
 @onready var text_label: RichTextLabel = $Panel/Margin/VBox/TextLabel
 @onready var special_effect_panel: PanelContainer = $Panel/Margin/VBox/SpecialEffectPanel
 @onready var special_effect_label: Label = $Panel/Margin/VBox/SpecialEffectPanel/EffectVBox/EffectDescription
+@onready var choice_effect_separator: HSeparator = $Panel/Margin/VBox/SpecialEffectPanel/EffectVBox/ChoiceEffectSeparator
+@onready var choice_effect_title: Label = $Panel/Margin/VBox/SpecialEffectPanel/EffectVBox/ChoiceEffectTitle
+@onready var choice_effect_description: Label = $Panel/Margin/VBox/SpecialEffectPanel/EffectVBox/ChoiceEffectDescription
 @onready var choice_preview: Label = $Panel/ChoicePreview
+
+var _has_card_effect_descriptions: bool = false
 
 
 func _ready() -> void:
@@ -183,6 +188,7 @@ func commit_debug_choice(side: String) -> bool:
 	if not can_accept_debug_choice() or (side != "left" and side != "right"):
 		return false
 	_locked = true
+	_clear_decision_effect_preview()
 	preview_changed.emit("", 0.0)
 	choice_committed.emit(side)
 	return true
@@ -209,8 +215,9 @@ func set_card(data: CardData) -> void:
 	card_data = data
 	_locked = true
 	character_label.text = data.character_name
+	_clear_decision_effect_preview()
 
-	# O texto narrativo e as explicacoes dos efeitos ficam em areas separadas.
+	# Efeitos gerais da carta e efeitos da decisao escolhida usam secoes separadas.
 	var effect_descriptions: Array[String] = []
 	for effect in data.special_effects:
 		if effect == null:
@@ -220,7 +227,8 @@ func set_card(data: CardData) -> void:
 			effect_descriptions.append("• " + description)
 
 	special_effect_label.text = "\n".join(effect_descriptions)
-	special_effect_panel.visible = not effect_descriptions.is_empty()
+	_has_card_effect_descriptions = not effect_descriptions.is_empty()
+	special_effect_panel.visible = _has_card_effect_descriptions
 
 	_render_card_text(data.text, data.glossary)
 	portrait.texture = _pick_portrait(data)
@@ -319,12 +327,42 @@ func _update_preview(strength: float) -> void:
 	choice_preview.text = choice.label if choice != null else ""
 	choice_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if strength < 0.0 else HORIZONTAL_ALIGNMENT_RIGHT
 	choice_preview.modulate.a = absf(strength)
+	_update_decision_effect_preview(choice)
+
+
+## Mostra a explicacao dos efeitos da decisao para a qual a carta esta sendo arrastada.
+func _update_decision_effect_preview(choice: ChoiceData) -> void:
+	var descriptions: Array[String] = []
+	if choice != null:
+		for effect in choice.special_effects:
+			if effect == null:
+				continue
+			var description := effect.descricao.strip_edges()
+			if not description.is_empty():
+				descriptions.append("• " + description)
+
+	var has_descriptions := not descriptions.is_empty()
+	choice_effect_description.text = "\n".join(descriptions)
+	choice_effect_separator.visible = has_descriptions
+	choice_effect_title.visible = has_descriptions
+	choice_effect_description.visible = has_descriptions
+	special_effect_panel.visible = _has_card_effect_descriptions or has_descriptions
+
+
+## Esconde a explicacao da decisao quando o jogador para de arrastar.
+func _clear_decision_effect_preview() -> void:
+	choice_effect_description.text = ""
+	choice_effect_separator.hide()
+	choice_effect_title.hide()
+	choice_effect_description.hide()
+	special_effect_panel.visible = _has_card_effect_descriptions
 
 
 func _release() -> void:
 	var dx := position.x - _get_home_position().x
 	if absf(dx) >= DRAG_THRESHOLD:
 		_locked = true
+		_clear_decision_effect_preview()
 		preview_changed.emit("", 0.0)
 		choice_committed.emit("right" if dx > 0.0 else "left")
 	else:
@@ -334,6 +372,7 @@ func _release() -> void:
 func _return_home() -> void:
 	var home_position := _get_home_position()
 	_kill_tween()
+	_clear_decision_effect_preview()
 	preview_changed.emit("", 0.0)
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(self, "position", home_position, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
