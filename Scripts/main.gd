@@ -392,11 +392,11 @@ func _on_preview_changed(side: String, strength: float) -> void:
 	if choice == null:
 		_hide_dots()
 		return
-	var effects: Dictionary = choice.get_effects()
+	var effects := _get_preview_effects(side, choice)
 	for stat_name in _dots:
 		var dot: Panel = _dots[stat_name]
 		var bar: Control = bars[stat_name]
-		var change: float = effects[stat_name]
+		var change: float = float(effects.get(stat_name, 0.0))
 		var amount := absf(change)
 		if amount <= 0.0:
 			dot.hide()
@@ -405,6 +405,37 @@ func _on_preview_changed(side: String, strength: float) -> void:
 		dot.size = Vector2(d, d)
 		dot.position = Vector2((bar.size.x - d) / 2.0, bar.size.y + 8.0)
 		dot.show()
+
+
+## Calcula uma previa sem consumir modificadores pendentes nem executar efeitos.
+## Inclui a decisao escolhida e os efeitos imediatos configurados na carta.
+func _get_preview_effects(side: String, choice: ChoiceData) -> Dictionary:
+	var effects := choice.get_effects()
+
+	# Modificadores herdados de uma decisao anterior.
+	for stat_name in effects.keys():
+		var value: float = float(effects[stat_name]) * _next_choice_multiplier
+		value += float(_next_choice_bonus.get(stat_name, 0.0))
+		effects[stat_name] = value
+
+	# Efeitos imediatos anexados a esta decisao.
+	for effect in choice.special_effects:
+		if effect == null or effect.tipo_efeito != DecisionEffectData.EffectType.STAT_DELTA:
+			continue
+		var decision_stat := effect.get_stat_name()
+		effects[decision_stat] = float(effects.get(decision_stat, 0.0)) + effect.valor
+
+	# Efeitos imediatos configurados no nivel da carta para este lado.
+	var side_trigger := SpecialEffectData.Trigger.WHEN_LEFT_CHOICE if side == "left" else SpecialEffectData.Trigger.WHEN_RIGHT_CHOICE
+	for effect in _current_card.special_effects:
+		if effect == null or effect.tipo_efeito != SpecialEffectData.EffectType.STAT_DELTA:
+			continue
+		if effect.gatilho != SpecialEffectData.Trigger.WHEN_ANY_CHOICE and effect.gatilho != side_trigger:
+			continue
+		var card_stat := effect.get_stat_name()
+		effects[card_stat] = float(effects.get(card_stat, 0.0)) + effect.valor
+
+	return effects
 
 
 func _hide_dots() -> void:
