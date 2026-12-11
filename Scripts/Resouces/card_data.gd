@@ -16,3 +16,6 @@ extends Resource
 @export_group("Escolhas")
 @export var left: ChoiceData
 @export var right: ChoiceData
+
+@export_group("Efeitos especiais")
+@export var special_effects: Array[SpecialEffectData] = []
