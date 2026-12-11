@@ -24,6 +24,9 @@ enum Stat {
 
 @export var trigger: Trigger = Trigger.WHEN_ANY_CHOICE
 @export var effect_type: EffectType = EffectType.STAT_DELTA
+## Texto mostrado ao jogador quando esta carta aparece.
+@export_multiline var description: String = ""
+
 @export var stat: Stat = Stat.DINHEIRO
 @export_range(-1.0, 1.0, 0.01) var amount: float = 0.05
 @export_range(-2.0, 3.0, 0.05) var multiplier: float = 1.5
