@@ -34,6 +34,10 @@ var deck := Deck.new()
 var _current_card: CardData
 var _dots: Dictionary = {}
 
+# Modificadores preparados por efeitos especiais para a proxima escolha.
+var _next_choice_multiplier: float = 1.0
+var _next_choice_bonus: Dictionary = {}
+
 @onready var game_state: Node = $GameState
 @onready var card_view: CardView = $CardView
 @onready var game_over_panel: Control = $GameOverPanel
@@ -81,6 +85,9 @@ func _show_next_card() -> void:
 			game_finished.show_result(game_state.years_reigned, game_state.stats)
 		return
 	card_view.set_card(_current_card)
+	var reveal_changes := _collect_special_effects(SpecialEffectData.Trigger.WHEN_REVEALED)
+	if not reveal_changes.is_empty():
+		game_state.apply_special_effects(reveal_changes)
 	_debug_log("Carta carregada: %s" % _current_card.character_name)
 	await card_view.animate_in()
 	_refresh_debug_snapshot()
@@ -97,6 +104,16 @@ func _on_choice_committed(side: String) -> void:
 		_choice_in_progress = false
 		return
 	var effects: Dictionary = choice.get_effects()
+	_apply_pending_choice_modifiers(effects)
+
+	# Efeitos que acontecem ao tomar esta decisao. Os efeitos de bonus/multiplicador
+	# criados aqui ficam guardados para a escolha seguinte.
+	var trigger := SpecialEffectData.Trigger.WHEN_LEFT_CHOICE if side == "left" else SpecialEffectData.Trigger.WHEN_RIGHT_CHOICE
+	var special_changes := _collect_special_effects(SpecialEffectData.Trigger.WHEN_ANY_CHOICE)
+	var side_changes := _collect_special_effects(trigger)
+	_merge_stat_changes(effects, special_changes)
+	_merge_stat_changes(effects, side_changes)
+
 	_debug_log("Escolha %s: %s | Δ D:%.2f A:%.2f E:%.2f S:%.2f" % [
 		side,
 		choice.label,
@@ -105,7 +122,7 @@ func _on_choice_committed(side: String) -> void:
 		effects["energia"],
 		effects["satisfacao"],
 	])
-	game_state.apply_choice(choice)
+	game_state.apply_choice_effects(effects)
 	await card_view.animate_out(side)
 	if game_state.is_game_over:
 		game_over_panel.show()
@@ -140,6 +157,7 @@ func _on_game_over(stat_name: String, is_low: bool) -> void:
 
 func _on_restart_pressed() -> void:
 	_choice_in_progress = false
+	_clear_pending_choice_modifiers()
 	game_over_panel.hide()
 	game_finished.hide()
 	game_state.reset()
@@ -150,6 +168,54 @@ func _on_restart_pressed() -> void:
 
 func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file(menu_scene)
+
+
+## Coleta os efeitos configurados para um gatilho da carta atual.
+## Efeitos de estatistica sao retornados para serem aplicados juntos.
+## Bonus e multiplicadores sao guardados para a proxima escolha.
+func _collect_special_effects(trigger: int) -> Dictionary:
+	var stat_changes: Dictionary = {}
+	if _current_card == null:
+		return stat_changes
+
+	for effect in _current_card.special_effects:
+		if effect == null or effect.trigger != trigger:
+			continue
+
+		match effect.effect_type:
+			SpecialEffectData.EffectType.STAT_DELTA:
+				var stat_name := effect.get_stat_name()
+				stat_changes[stat_name] = float(stat_changes.get(stat_name, 0.0)) + effect.amount
+			SpecialEffectData.EffectType.BONUS_NEXT_CHOICE:
+				var bonus_stat := effect.get_stat_name()
+				_next_choice_bonus[bonus_stat] = float(_next_choice_bonus.get(bonus_stat, 0.0)) + effect.amount
+			SpecialEffectData.EffectType.MULTIPLY_NEXT_CHOICE:
+				_next_choice_multiplier *= effect.multiplier
+
+	return stat_changes
+
+
+## Consome os modificadores preparados por cartas anteriores.
+func _apply_pending_choice_modifiers(effects: Dictionary) -> void:
+	if is_equal_approx(_next_choice_multiplier, 1.0) and _next_choice_bonus.is_empty():
+		return
+
+	for stat_name in effects.keys():
+		var value: float = float(effects[stat_name]) * _next_choice_multiplier
+		value += float(_next_choice_bonus.get(stat_name, 0.0))
+		effects[stat_name] = value
+
+	_clear_pending_choice_modifiers()
+
+
+func _merge_stat_changes(target: Dictionary, additions: Dictionary) -> void:
+	for stat_name in additions:
+		target[stat_name] = float(target.get(stat_name, 0.0)) + float(additions[stat_name])
+
+
+func _clear_pending_choice_modifiers() -> void:
+	_next_choice_multiplier = 1.0
+	_next_choice_bonus.clear()
 
 
 func _setup_debug_tools() -> void:
