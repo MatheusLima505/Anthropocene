@@ -91,6 +91,28 @@ theme_override_font_sizes/font_size = 18
 text = ""
 autowrap_mode = 3
 
+[node name="ChoiceEffectSeparator" type="HSeparator" parent="Panel/Margin/VBox/SpecialEffectPanel/EffectVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChoiceEffectTitle" type="Label" parent="Panel/Margin/VBox/SpecialEffectPanel/EffectVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+text = "EFEITO DESTA DECISÃO"
+
+[node name="ChoiceEffectDescription" type="Label" parent="Panel/Margin/VBox/SpecialEffectPanel/EffectVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = ""
+autowrap_mode = 3
+
 [node name="ChoicePreview" type="Label" parent="Panel"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
