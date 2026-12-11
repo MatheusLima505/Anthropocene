@@ -31,6 +31,8 @@ var _tween: Tween
 @onready var character_label: Label = $Panel/Margin/VBox/CharacterLabel
 @onready var portrait: TextureRect = $Panel/Margin/VBox/Portrait
 @onready var text_label: RichTextLabel = $Panel/Margin/VBox/TextLabel
+@onready var special_effect_panel: PanelContainer = $Panel/Margin/VBox/SpecialEffectPanel
+@onready var special_effect_label: Label = $Panel/Margin/VBox/SpecialEffectPanel/EffectVBox/EffectDescription
 @onready var choice_preview: Label = $Panel/ChoicePreview
 
 
@@ -42,6 +44,7 @@ func _ready() -> void:
 	character_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	character_label.clip_text = false
 	choice_preview.modulate.a = 0.0
+	_setup_special_effect_panel()
 	_load_portraits()
 	_setup_glossary_popup()
 	text_label.meta_hover_started.connect(_on_term_hover_started)
@@ -207,18 +210,32 @@ func set_card(data: CardData) -> void:
 	_locked = true
 	character_label.text = data.character_name
 
-	# Se a carta tiver efeitos especiais, suas descricoes aparecem junto do texto.
-	var display_text := data.text
+	# O texto narrativo e as explicacoes dos efeitos ficam em areas separadas.
 	var effect_descriptions: Array[String] = []
 	for effect in data.special_effects:
-		if effect != null and not effect.descricao.strip_edges().is_empty():
-			effect_descriptions.append(effect.description.strip_edges())
-	if not effect_descriptions.is_empty():
-		display_text += "\n\nEfeito especial:\n"
-		display_text += "\n".join(effect_descriptions)
+		if effect == null:
+			continue
+		var description := effect.descricao.strip_edges()
+		if not description.is_empty():
+			effect_descriptions.append("• " + description)
 
-	_render_card_text(display_text, data.glossary)
+	special_effect_label.text = "\n".join(effect_descriptions)
+	special_effect_panel.visible = not effect_descriptions.is_empty()
+
+	_render_card_text(data.text, data.glossary)
 	portrait.texture = _pick_portrait(data)
+
+
+func _setup_special_effect_panel() -> void:
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("202b35")
+	panel_style.border_color = Color("67d8c0")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(8)
+	panel_style.set_content_margin_all(10)
+	special_effect_panel.add_theme_stylebox_override("panel", panel_style)
+	special_effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	special_effect_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _render_card_text(source_text: String, glossary: Dictionary) -> void:
