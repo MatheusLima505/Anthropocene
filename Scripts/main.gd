@@ -275,7 +275,11 @@ func _debug_set_card(resource_path: String) -> void:
 	game_finished.hide()
 	game_over_panel.hide()
 	_current_card = selected_card
+	_clear_pending_choice_modifiers()
 	card_view.set_card(_current_card)
+	var reveal_changes := _collect_special_effects(SpecialEffectData.Trigger.WHEN_REVEALED)
+	if not reveal_changes.is_empty():
+		game_state.apply_special_effects(reveal_changes)
 	_debug_log("Carta definida manualmente: %s" % _current_card.character_name)
 	await card_view.animate_in()
 	_choice_in_progress = false
