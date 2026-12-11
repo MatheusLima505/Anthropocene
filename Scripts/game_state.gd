@@ -33,17 +33,39 @@ func reset() -> void:
 	stats_changed.emit(stats.duplicate())
 
 
+## Compatibilidade com o sistema antigo de escolhas.
 func apply_choice(choice: ChoiceData) -> void:
-	if is_game_over or choice == null:
+	if choice == null:
 		return
-	var effects: Dictionary = choice.get_effects()
-	for stat_name in STAT_NAMES:
-		var current: float = stats[stat_name]
-		var change: float = effects[stat_name]
-		stats[stat_name] = clampf(current + change, 0.0, 1.0)
+	apply_choice_effects(choice.get_effects())
+
+
+## Aplica os efeitos de uma escolha e avanca um ano do reinado.
+## Os efeitos especiais acionados pela escolha sao combinados antes da verificacao
+## de fim de jogo, para que sejam resolvidos como uma unica decisao.
+func apply_choice_effects(effects: Dictionary) -> void:
+	if is_game_over:
+		return
+	_apply_stat_changes(effects)
 	years_reigned += 1
 	stats_changed.emit(stats.duplicate())
 	_check_game_over()
+
+
+## Aplica um efeito especial sem contar um novo ano ou uma nova escolha.
+func apply_special_effects(effects: Dictionary) -> void:
+	if is_game_over or effects.is_empty():
+		return
+	_apply_stat_changes(effects)
+	stats_changed.emit(stats.duplicate())
+	_check_game_over()
+
+
+func _apply_stat_changes(effects: Dictionary) -> void:
+	for stat_name in STAT_NAMES:
+		var current: float = float(stats[stat_name])
+		var change: float = float(effects.get(stat_name, 0.0))
+		stats[stat_name] = clampf(current + change, 0.0, 1.0)
 
 
 ## Ajuste manual usado exclusivamente pelo painel de debug durante testes.
