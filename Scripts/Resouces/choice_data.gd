@@ -9,6 +9,9 @@ extends Resource
 @export_range(-1.0, 1.0, 0.01) var energia: float = 0.0
 @export_range(-1.0, 1.0, 0.01) var satisfacao: float = 0.0
 
+@export_group("Efeitos especiais da decisão")
+@export var special_effects: Array[DecisionEffectData] = []
+
 
 func get_effects() -> Dictionary:
 	return {
