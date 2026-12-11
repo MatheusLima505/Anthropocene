@@ -106,6 +106,10 @@ func _on_choice_committed(side: String) -> void:
 	var effects: Dictionary = choice.get_effects()
 	_apply_pending_choice_modifiers(effects)
 
+	# Efeitos pertencentes a esta decisao so acontecem se ela for escolhida.
+	var decision_changes := _collect_decision_special_effects(choice)
+	_merge_stat_changes(effects, decision_changes)
+
 	# Efeitos que acontecem ao tomar esta decisao. Os efeitos de bonus/multiplicador
 	# criados aqui ficam guardados para a escolha seguinte.
 	var trigger := SpecialEffectData.Trigger.WHEN_LEFT_CHOICE if side == "left" else SpecialEffectData.Trigger.WHEN_RIGHT_CHOICE
@@ -188,8 +192,33 @@ func _collect_special_effects(trigger: int) -> Dictionary:
 				stat_changes[stat_name] = float(stat_changes.get(stat_name, 0.0)) + effect.valor
 			SpecialEffectData.EffectType.BONUS_NEXT_CHOICE:
 				var bonus_stat := effect.get_stat_name()
-				_next_choice_bonus[bonus_stat] = float(_next_choice_bonus.get(bonus_stat, 0.0)) + effect.amount
+				_next_choice_bonus[bonus_stat] = float(_next_choice_bonus.get(bonus_stat, 0.0)) + effect.valor
 			SpecialEffectData.EffectType.MULTIPLY_NEXT_CHOICE:
+				_next_choice_multiplier *= effect.multiplicador
+
+	return stat_changes
+
+
+## Executa os efeitos especiais anexados a uma decisao especifica.
+## Alteracoes imediatas entram nesta decisao; bonus e multiplicadores ficam
+## preparados para a proxima decisao escolhida.
+func _collect_decision_special_effects(choice: ChoiceData) -> Dictionary:
+	var stat_changes: Dictionary = {}
+	if choice == null:
+		return stat_changes
+
+	for effect in choice.special_effects:
+		if effect == null:
+			continue
+
+		match effect.tipo_efeito:
+			DecisionEffectData.EffectType.STAT_DELTA:
+				var stat_name := effect.get_stat_name()
+				stat_changes[stat_name] = float(stat_changes.get(stat_name, 0.0)) + effect.valor
+			DecisionEffectData.EffectType.BONUS_NEXT_CHOICE:
+				var bonus_stat := effect.get_stat_name()
+				_next_choice_bonus[bonus_stat] = float(_next_choice_bonus.get(bonus_stat, 0.0)) + effect.valor
+			DecisionEffectData.EffectType.MULTIPLY_NEXT_CHOICE:
 				_next_choice_multiplier *= effect.multiplicador
 
 	return stat_changes
