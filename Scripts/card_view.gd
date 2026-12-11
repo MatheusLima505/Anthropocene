@@ -206,7 +206,18 @@ func set_card(data: CardData) -> void:
 	card_data = data
 	_locked = true
 	character_label.text = data.character_name
-	_render_card_text(data.text, data.glossary)
+
+	# Se a carta tiver efeitos especiais, suas descricoes aparecem junto do texto.
+	var display_text := data.text
+	var effect_descriptions: Array[String] = []
+	for effect in data.special_effects:
+		if effect != null and not effect.description.strip_edges().is_empty():
+			effect_descriptions.append(effect.description.strip_edges())
+	if not effect_descriptions.is_empty():
+		display_text += "\n\nEfeito especial:\n"
+		display_text += "\n".join(effect_descriptions)
+
+	_render_card_text(display_text, data.glossary)
 	portrait.texture = _pick_portrait(data)
 
 
