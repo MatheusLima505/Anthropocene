@@ -10,7 +10,7 @@ O sistema permite adicionar efeitos especiais a qualquer carta pelo Inspector, s
 4. Configure o gatilho, o tipo, os valores e a descricao.
 5. Repita o processo para adicionar mais de um efeito a mesma carta.
 
-A descricao e exibida junto ao texto da carta, sob o titulo **Efeito especial**. Os campos e as opcoes do Inspector aparecem em portugues.
+A descricao aparece em uma caixa separada, intitulada **Efeito adicional**, abaixo do texto narrativo da carta. A caixa so aparece quando existe pelo menos uma descricao preenchida. Os campos e as opcoes do Inspector aparecem em portugues.
 
 ## Gatilhos
 
