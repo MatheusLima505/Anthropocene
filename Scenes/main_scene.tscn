@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://crvnwam0wk4sp"]
 
 [ext_resource type="Script" path="res://Scripts/main_menu.gd" id="1_pec8m"]
-[ext_resource type="Texture2D" uid="uid://ef1bqr8ej15g" path="res://Assets/images (2).jpg" id="2_ypxi5"]
+[ext_resource type="Texture2D" uid="uid://c484p1ufy2g4l" path="res://Assets/Background.jpg" id="2_owjrm"]
 
 [node name="MainScene" type="Control"]
 layout_mode = 3
@@ -20,7 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_ypxi5")
+texture = ExtResource("2_owjrm")
 expand_mode = 1
 stretch_mode = 6
 
