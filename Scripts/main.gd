@@ -94,7 +94,7 @@ func _show_next_card() -> void:
 
 
 func _on_choice_committed(side: String) -> void:
-	if _choice_in_progress or _current_card == null:
+	if _choice_in_progress or _current_card == null or game_state.is_game_over:
 		return
 	_choice_in_progress = true
 	var choice: ChoiceData = _current_card.left if side == "left" else _current_card.right
