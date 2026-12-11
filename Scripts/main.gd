@@ -179,18 +179,18 @@ func _collect_special_effects(trigger: int) -> Dictionary:
 		return stat_changes
 
 	for effect in _current_card.special_effects:
-		if effect == null or effect.trigger != trigger:
+		if effect == null or effect.gatilho != trigger:
 			continue
 
-		match effect.effect_type:
+		match effect.tipo_efeito:
 			SpecialEffectData.EffectType.STAT_DELTA:
 				var stat_name := effect.get_stat_name()
-				stat_changes[stat_name] = float(stat_changes.get(stat_name, 0.0)) + effect.amount
+				stat_changes[stat_name] = float(stat_changes.get(stat_name, 0.0)) + effect.valor
 			SpecialEffectData.EffectType.BONUS_NEXT_CHOICE:
 				var bonus_stat := effect.get_stat_name()
 				_next_choice_bonus[bonus_stat] = float(_next_choice_bonus.get(bonus_stat, 0.0)) + effect.amount
 			SpecialEffectData.EffectType.MULTIPLY_NEXT_CHOICE:
-				_next_choice_multiplier *= effect.multiplier
+				_next_choice_multiplier *= effect.multiplicador
 
 	return stat_changes
 
